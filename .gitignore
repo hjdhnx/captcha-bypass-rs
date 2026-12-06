@@ -1,0 +1,17 @@
+# Rust 构建缓存（约 8.5G，不入库）
+/target/
+
+# 本地产物与打包归档（二进制、zip）
+/dist/
+
+# 本地环境配置（含密钥，不入库；.env.example 保留）
+.env
+.env.local
+
+# 临时与缓存文件
+*.log
+*.tmp
+*.pyc
+__pycache__/
+.DS_Store
+Thumbs.db

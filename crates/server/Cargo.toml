@@ -1,0 +1,13 @@
+[package]
+name = "captcha_server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+captcha_core = { path = "../core" }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+axum = { version = "0.8", features = ["multipart"] }
+tokio = { version = "1", features = ["full"] }

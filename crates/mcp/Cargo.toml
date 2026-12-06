@@ -1,0 +1,12 @@
+[package]
+name = "captcha_mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "MCP (stdio) server, compiled into the captcha-bypass binary."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+reqwest.workspace = true
+anyhow.workspace = true

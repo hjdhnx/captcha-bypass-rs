@@ -1,0 +1,41 @@
+# Android arm64 交叉编译配置（需 Android NDK r27+）
+# 用法：
+#   export ANDROID_NDK_HOME=/opt/android-ndk-r27c
+#   export PATH="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
+#   export CC_aarch64_linux_android=aarch64-linux-android24-clang
+#   export AR_aarch64_linux_android=llvm-ar
+#   cargo build --release --target aarch64-linux-android
+
+[target.aarch64-linux-android]
+linker = "aarch64-linux-android24-clang"
+ar = "llvm-ar"
+# ONNX Runtime 静态库的 C++ 标准库（libc++/libc++abi）以静态方式链入，
+# 产物不再依赖 libc++_shared.so（ort-sys 默认会 -lc++_shared，用 ORT_CXX_STDLIB
+# 置空屏蔽后在此手动补上）
+rustflags = [
+    "-C", "link-arg=-Wl,-Bstatic",
+    "-C", "link-arg=-lc++",
+    "-C", "link-arg=-lc++abi",
+    "-C", "link-arg=-Wl,-Bdynamic",
+]
+
+# Android armv7（armeabi-v7a）交叉编译配置，同 arm64 的静态链接策略
+[target.armv7-linux-androideabi]
+linker = "armv7a-linux-androideabi24-clang"
+ar = "llvm-ar"
+rustflags = [
+    "-C", "link-arg=-Wl,-Bstatic",
+    "-C", "link-arg=-lc++",
+    "-C", "link-arg=-lc++abi",
+    "-C", "link-arg=-Wl,-Bdynamic",
+    # armv7 需要 -mfpu=neon 保证 SIMD 内建可用（现代 armv7 设备均带 NEON）
+    "-C", "link-arg=-march=armv7-a",
+]
+
+[env]
+# 屏蔽 ort-sys 对 android 目标默认的 -lc++_shared（见上方 rustflags 手动静态链接）
+ORT_CXX_STDLIB = ""
+
+# 由于上面的全局 ORT_CXX_STDLIB 置空，Linux 宿主构建需在此手动补回 libstdc++
+[target.x86_64-unknown-linux-gnu]
+rustflags = ["-C", "link-arg=-lstdc++"]

@@ -1,0 +1,46 @@
+[workspace]
+members = ["crates/core", "crates/server", "crates/cli", "crates/mcp"]
+resolver = "2"
+
+[workspace.package]
+version = "1.1.2"
+edition = "2021"
+license = "MIT"
+authors = ["Hiram-Wong <admin@catni.cn>"]
+repository = "https://github.com/Hiram-Wong/captcha-bypass"
+
+[workspace.dependencies]
+anyhow = "1"
+base64 = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "gif", "tiff"] }
+once_cell = "1"
+dotenvy = "0.15"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls", "multipart"] }
+
+[package]
+name = "captcha-bypass"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Captcha bypass service."
+
+[[bin]]
+name = "captcha-bypass"
+path = "src/main.rs"
+
+[dependencies]
+captcha_core = { path = "crates/core" }
+captcha_server = { path = "crates/server" }
+captcha_cli = { path = "crates/cli" }
+captcha_mcp = { path = "crates/mcp" }
+clap = { version = "4", features = ["derive"] }
+dotenvy.workspace = true
+tokio = { version = "1", features = ["full"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
