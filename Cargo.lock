@@ -179,7 +179,7 @@ checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
 name = "captcha-bypass"
-version = "1.1.2"
+version = "1.1.3"
 dependencies = [
  "captcha_cli",
  "captcha_core",
@@ -192,7 +192,7 @@ dependencies = [
 
 [[package]]
 name = "captcha_cli"
-version = "1.1.2"
+version = "1.1.3"
 dependencies = [
  "anyhow",
  "captcha_core",
@@ -203,7 +203,7 @@ dependencies = [
 
 [[package]]
 name = "captcha_core"
-version = "1.1.2"
+version = "1.1.3"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -220,7 +220,7 @@ dependencies = [
 
 [[package]]
 name = "captcha_mcp"
-version = "1.1.2"
+version = "1.1.3"
 dependencies = [
  "anyhow",
  "reqwest",
@@ -230,7 +230,7 @@ dependencies = [
 
 [[package]]
 name = "captcha_server"
-version = "1.1.2"
+version = "1.1.3"
 dependencies = [
  "anyhow",
  "axum",

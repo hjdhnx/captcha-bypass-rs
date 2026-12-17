@@ -4,7 +4,7 @@ use serde::Serialize;
 
 pub const APP_NAME: &str = "captcha-bypass";
 pub const APP_DESC: &str = "Captcha bypass service.";
-pub const APP_VERSION: &str = "1.1.2";
+pub const APP_VERSION: &str = "1.1.3";
 pub const WEBSITE_URL: &str = "https://github.com/Hiram-Wong/captcha-bypass";
 
 #[derive(Debug, Serialize)]

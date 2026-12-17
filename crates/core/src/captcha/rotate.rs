@@ -18,6 +18,19 @@ pub struct RotateResult {
     pub ccw: i64,
 }
 
+fn norm_deg(deg: f64) -> f64 {
+    ((deg % 360.0) + 360.0) % 360.0
+}
+
+/// 对齐上游 1.1.3 `toRotateResult`：角度规范化到 [0,360)，ccw 取负角规范化。
+fn to_rotate_result(cw: f64) -> RotateResult {
+    let angle = norm_deg(cw.round());
+    RotateResult {
+        cw: angle as i64,
+        ccw: norm_deg(-angle) as i64,
+    }
+}
+
 pub fn init() -> Result<()> {
     ROTATE.get().map(|_| ())
 }
@@ -76,6 +89,9 @@ pub fn single(bg_base64: &str) -> Result<RotateResult> {
     }
 
     let degree = (max_idx as f64 / cls_num as f64) * 360.0;
+    if degree < 0.0 || degree == f64::INFINITY || degree.is_nan() {
+        return Err(anyhow!("旋转角度匹配失败"));
+    }
     if std::env::var("DEBUG_ROTATE_TOPK").is_ok() {
         let mut top: Vec<usize> = (0..cls_num.min(out.data.len())).collect();
         top.sort_by(|&a, &b| out.data[b].total_cmp(&out.data[a]));
@@ -88,11 +104,7 @@ pub fn single(bg_base64: &str) -> Result<RotateResult> {
                 .join(" ")
         );
     }
-    let cw = ((degree + 360.0) % 360.0).round() as i64;
-    Ok(RotateResult {
-        cw,
-        ccw: 360 - cw,
-    })
+    Ok(to_rotate_result(degree))
 }
 
 fn rotate_search<F: Fn(f64) -> f64 + Sync>(
@@ -171,7 +183,7 @@ pub fn double_nox(thumb_base64: &str, bg_base64: &str) -> Result<RotateResult> {
             let m = cv::rotation_matrix_2d(
                 thumb.w as f64 / 2.0,
                 thumb.h as f64 / 2.0,
-                angle,
+                -angle,
                 1.0,
             );
             let rotated = cv::warp_affine_linear(&thumb, &m, Border::Replicate, 0);
@@ -189,15 +201,11 @@ pub fn double_nox(thumb_base64: &str, bg_base64: &str) -> Result<RotateResult> {
         5.0,
     );
 
-    if !best_score.is_finite() {
+    if best_score < 0.0 || best_score == f64::INFINITY || best_score.is_nan() {
         return Err(anyhow!("旋转角度匹配失败"));
     }
 
-    let cw = ((best_angle + 360.0) % 360.0).round() as i64;
-    Ok(RotateResult {
-        cw,
-        ccw: 360 - cw,
-    })
+    Ok(to_rotate_result(best_angle))
 }
 
 fn crop_gray_to_rgba(src: &Gray, x: i64, y: i64, w: usize, h: usize) -> Rgba {
@@ -283,7 +291,7 @@ pub fn double_tiktok(thumb_base64: &str, bg_base64: &str) -> Result<RotateResult
 
     let (best_angle, best_score) = rotate_search(
         |angle| {
-            let m = cv::rotation_matrix_2d(w as f64 / 2.0, h as f64 / 2.0, angle, 1.0);
+            let m = cv::rotation_matrix_2d(w as f64 / 2.0, h as f64 / 2.0, -angle, 1.0);
             // 只在采样点处做双线性插值（与整图 warpAffine 位级一致），避免逐角度全图变换
             let rotated = cv::warp_affine_sample_rgba(&thumb, &m, &inner_points);
 
@@ -314,15 +322,11 @@ pub fn double_tiktok(thumb_base64: &str, bg_base64: &str) -> Result<RotateResult
         2.0,
     );
 
-    if !best_score.is_finite() {
+    if best_score < 0.0 || best_score == f64::INFINITY || best_score.is_nan() {
         return Err(anyhow!("旋转角度匹配失败"));
     }
 
-    let cw = ((best_angle + 360.0) % 360.0).round() as i64;
-    Ok(RotateResult {
-        cw,
-        ccw: 360 - cw,
-    })
+    Ok(to_rotate_result(best_angle))
 }
 
 /// 统一入口（对齐 `solveRotateCaptcha`）。
